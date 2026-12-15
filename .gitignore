@@ -1,0 +1,29 @@
+# Build outputs
+build/
+out/
+*.o
+*.obj
+*.pdb
+*.ilk
+# Third-party sources fetched for evaluation (never committed before ADR approval)
+third_party_eval/
+# Evaluation run logs are regenerated; curated evidence lives in docs/reports/
+tools/engine_eval/results/raw/
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+# Android / Gradle
+.gradle/
+local.properties
+captures/
+*.keystore
+*.jks
+# Python
+__pycache__/
+*.pyc
+# Secrets
+.env
+*.env
