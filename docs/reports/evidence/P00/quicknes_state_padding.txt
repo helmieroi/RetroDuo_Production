@@ -1,0 +1,9 @@
+# QuickNES state nondeterminism: 6 runs 'run --frames 240 --at 120 --state-out qN.bin' (same ROM/inputs)
+q1 bytes[0x61:0x64]= 000000
+q2 bytes[0x61:0x64]= 494f4e
+q3 bytes[0x61:0x64]= 000000
+q4 bytes[0x61:0x64]= 494f4e
+q5 bytes[0x61:0x64]= 000000
+q6 bytes[0x61:0x64]= 000000
+differing offsets between q1 and q2: ['0x61', '0x62', '0x63']
+# root cause: nes_emu/nes_data.h ppu_state_t::unused2[3] never initialised (Nes_Ppu_Impl.cpp:35 zeroes only 'unused'); struct serialised raw into PPUR block

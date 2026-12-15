@@ -1,10 +1,10 @@
-# Registre d'avancement — état initial
+# Registre d'avancement
 
-Toutes les phases NOT STARTED. Aucune preuve de code, licence ou appareil disponible. État production : NO-GO. Prochaine étape : P00 après autorisation du propriétaire.
+État production : NO-GO. Phase active : **P00, BLOCKED** en attente de décisions et de moyens du propriétaire (voir `docs/reports/RAPPORT_P00.md` §12).
 
 | Phase | État | SHA | Rapport | Gate | Approbation humaine |
 |---|---|---|---|---|---|
-| P00 | NOT STARTED | — | — | NOT RUN | — |
+| P00 | **BLOCKED** | branche `feature/retroduo-p00-cadrage` (base `a408e5d`) | `docs/reports/RAPPORT_P00.md` | G00 BLOCKED (droits, transport/ARM64, revue GPL, approbations) | — |
 | P01 | NOT STARTED | — | — | NOT RUN | — |
 | P02 | NOT STARTED | — | — | NOT RUN | — |
 | P03 | NOT STARTED | — | — | NOT RUN | — |
@@ -18,17 +18,25 @@ Toutes les phases NOT STARTED. Aucune preuve de code, licence ou appareil dispon
 | P11 | NOT STARTED | — | — | NOT RUN | — |
 | P12 | NOT STARTED | — | — | NOT RUN | — |
 
-## Décisions à ouvrir
-- ADR-001 moteur/commit/licence et modèle commercial.
-- ADR-002 Android minSdk, ABI, versions et appareils cibles.
-- ADR-003 offline vs Bluetooth-only, transport et fallback.
-- ADR-004 scheduler, interface native et codec/protocol.
-- ADR-005 save format, état canonique et déterminisme.
-- ADR-006 rollback ou lockstep optimisé.
-- ADR-007 entitlement et validation achat.
-- ADR-008 droits catalogue, marque, données et Store.
+## Décisions
+| ADR | Sujet | Statut |
+|---|---|---|
+| ADR-001 | Moteur/commit/licence et modèle commercial | PROPOSED : FCEUmm `fb919fb`, app GPL-3.0-or-later, revue juridique GPL ↔ GMS/Billing requise |
+| ADR-002 | Android minSdk, ABI, versions | PROPOSED : minSdk 26, target 36, arm64-v8a + x86_64 |
+| ADR-003 | Offline vs Bluetooth-only, transport | Promesse « sans Internet » ACCEPTED (2026-12-15) ; technologie OPEN |
+| ADR-004 | Scheduler, interface native, codec/protocole | À ouvrir (P01/P05) |
+| ADR-005 | Format de sauvegarde, état canonique, déterminisme | À ouvrir (P02) ; entrées P00 : enveloppe obligatoire, options du cœur figées |
+| ADR-006 | Rollback ou lockstep optimisé | À ouvrir (P06) ; entrées P00 : coût rollback mesuré sur PC seulement |
+| ADR-007 | Entitlement et validation achat | À ouvrir (P09) ; dépend de la revue GPL |
+| ADR-008 | Droits catalogue, marque, Store | PROPOSED, BLOCKED (0 autorisation, aucun jeu coop) |
 
 ## Journal
 | Date | Phase | Décision/risque | Responsable | Preuve | Statut |
 |---|---|---|---|---|---|
 | 2026-12-15 | P00 | Dossier initial, hypothèses non approuvées | Product owner | Audit | OPEN |
+| 2026-12-15 | P00 | GO P00 avec défauts : git local, branche P00, évaluation GPL + LGPL/permissif, promesse « sans Internet » | Product owner | Conversation de lancement | ACCEPTED |
+| 2026-12-15 | P00 | Aucun moteur permissif mature : le choix réaliste impose une app GPL | Agent | `docs/p00/01_EVALUATION_MOTEURS.md` | À APPROUVER |
+| 2026-12-15 | P00 | Risque GPL ↔ bibliothèques Google propriétaires (Nearby, Billing) | Propriétaire + juriste | ADR-001 | OPEN (P0 projet) |
+| 2026-12-15 | P00 | Aucun jeu coop sous licence claire identifié | Propriétaire | `docs/p00/02_CATALOGUE_ET_DROITS.md` | OPEN (P0 projet) |
+| 2026-12-15 | P00 | Aucun téléphone : ARM64 et transport non démontrés | Propriétaire | `adb devices` vide | OPEN (P0 projet) |
+| 2026-12-15 | P00 | Défauts amont : QuickNES (padding non initialisé), Nestopia (OOB APU) | Agent | `docs/reports/evidence/P00/` | DOCUMENTÉ |

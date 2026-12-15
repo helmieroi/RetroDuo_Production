@@ -1,0 +1,16 @@
+# bash tools/engine_eval/build_android.sh  (NDK 28.2.13676358, minSdk 26) — 2026-12-15
+== arm64-v8a (NDK 28.2.13676358, minSdk 26): LOAD segment alignment
+  libretro_fceumm.so           OK         align=0x4000 
+  libretro_nestopia.so         OK         align=0x4000 
+  libretro_quicknes.so         OK         align=0x4000 
+  headless_fceumm              OK         align=0x4000 
+  headless_nestopia            OK         align=0x4000 
+  headless_quicknes            OK         align=0x4000 
+== x86_64 (NDK 28.2.13676358, minSdk 26): LOAD segment alignment
+  libretro_fceumm.so           OK         align=0x4000 
+  libretro_nestopia.so         OK         align=0x4000 
+  libretro_quicknes.so         OK         align=0x4000 
+  headless_fceumm              OK         align=0x4000 
+  headless_nestopia            OK         align=0x4000 
+  headless_quicknes            OK         align=0x4000 
+# negative control: clang -Wl,-z,max-page-size=4096 -> align=0x1000 -> checker reports FAIL(<16KB)

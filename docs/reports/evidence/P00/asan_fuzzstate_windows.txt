@@ -1,0 +1,22 @@
+# MSVC ASan build (build_windows.cmd build\engine_eval\windows-x64-asan ON), fuzzstate --iters 3000 --seed 7
+# date: 2026-12-15, host: AMD Ryzen 5 5600H, Windows 11 10.0.26300, MSVC 14.44
+## nestopia
+==28428==ERROR: AddressSanitizer: access-violation on unknown address 0x01d89948220c (pc 0x7ff668affefe bp 0x00000000000a sp 0x00416f6ff1c0 T0)
+    #0 0x7ff668affefd in Nes::Core::Apu::MixLevel(unsigned int) const <repo>\third_party_eval\nestopia-libretro\source\core\NstApu.cpp:3092
+    #1 0x7ff668b07ee7 in Nes::Core::Apu::WalkSpan(unsigned int) <repo>\third_party_eval\nestopia-libretro\source\core\NstApu.cpp:3132
+    #2 0x7ff668b05e32 in Nes::Core::Apu::SyncOn(unsigned int) <repo>\third_party_eval\nestopia-libretro\source\core\NstApu.cpp:802
+    #3 0x7ff668b062e7 in Nes::Core::Apu::Update(unsigned int) <repo>\third_party_eval\nestopia-libretro\source\core\NstApu.cpp:889
+    #4 0x7ff668b06f64 in Nes::Core::Apu::UpdateLatency(void) <repo>\third_party_eval\nestopia-libretro\source\core\NstApu.cpp:899
+    #5 0x7ff668b0045d in Nes::Core::Apu::Poke_4000(void *, unsigned int, unsigned int) <repo>\third_party_eval\nestopia-libretro\source\core\NstApu.cpp:3175
+    #6 0x7ff668b8860a in Nes::Core::Io::Port::Poke <repo>\third_party_eval\nestopia-libretro\source\core\NstIoPort.hpp:86
+    #7 0x7ff668b8860a in Nes::Core::Cpu::IoMap::Poke8(unsigned int, unsigned int) const <repo>\third_party_eval\nestopia-libretro\source\core\NstCpu.cpp:783
+    #8 0x7ff668b886e5 in Nes::Core::Cpu::PokeBus(unsigned int, unsigned int) <repo>\third_party_eval\nestopia-libretro\source\core\NstCpu.cpp:901
+    #9 0x7ff668b8c1cd in Nes::Core::Cpu::StoreMem(unsigned int, unsigned int) <repo>\third_party_eval\nestopia-libretro\source\core\NstCpu.cpp:1280
+    #10 0x7ff668b7c4fd in Nes::Core::Cpu::op0x8D(void) <repo>\third_party_eval\nestopia-libretro\source\core\NstCpu.cpp:2535
+
+## fceumm
+{"command":"fuzzstate","core":"fceumm","library_name":"FCEUmm","library_version":"(SVN)","fps":60.099827,"sample_rate":48000.000,"base_width":256,"base_height":240,"pixel_format":2,"serialization_quirks":0,"quirks_reported":false,"rom_bytes":24592,"rom_fnv":"cd8224b3903f031a","iters":3000,"state_size":13758,"accepted":1098,"rejected":1902,"accepted_by_kind":{"truncate":"0/618","bitflip":"523/606","garbage":"0/613","prefix":"0/588","oversize":"575/575"},"completed":true}
+
+## quicknes
+{"command":"fuzzstate","core":"quicknes","library_name":"QuickNES","library_version":"1.0-WIP","fps":60.000000,"sample_rate":48000.000,"base_width":240,"base_height":224,"pixel_format":2,"serialization_quirks":0,"quirks_reported":false,"rom_bytes":24592,"rom_fnv":"cd8224b3903f031a","iters":3000,"state_size":12792,"accepted":1183,"rejected":1817,"accepted_by_kind":{"truncate":"0/603","bitflip":"571/583","garbage":"0/590","prefix":"0/612","oversize":"612/612"},"completed":true}
+
