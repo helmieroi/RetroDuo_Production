@@ -1,0 +1,40 @@
+# P00 audit, 2026-12-15. Tree = git archive of 1cacc33, outside the repository.
+# Host: Windows 11 10.0.26300, AMD Ryzen 5 5600H, MSVC 14.44, NDK 28.2.13676358, Python 3.13.16. No phone connected.
+
+## 1. Builds (third-party sources at the pinned commits)
+build_windows.cmd                                   exit 0
+build_windows.cmd build\engine_eval\windows-x64-asan ON   exit 0
+build_android.sh (arm64-v8a, x86_64)                exit 0, 12 binaries align=0x4000
+make_testrom.py                                     exit 0, sha256 f487fd7a...48a10 (identical)
+
+## 2. Windows matrix: run_eval.py run (100000 frames)    exit 1
+P00 evidence: 16 PASS, 2 FAIL, 3 MEASURED. This run: 17 PASS, 1 FAIL (nestopia F1, exit 3221225477), 3 MEASURED
+quicknes D1 = PASS here, FAIL in P00 evidence: the defect is intermittent, one pair of runs can miss it
+compare P00 windows   vs rebuild:  fceumm IDENTICAL, nestopia IDENTICAL, quicknes DIFF   exit 1
+compare P00 emulator  vs rebuild:  fceumm, quicknes, nestopia IDENTICAL                  exit 0
+compare P00 windows   vs P00 emulator: fceumm IDENTICAL, nestopia IDENTICAL, quicknes DIFF   exit 1
+quicknes state bytes 0x61-0x63 over 6 runs: 000000 000000 000000 000000 003d00 000000
+
+## 3. State fuzzing, 3000 iterations, seed 7
+ASan fceumm exit 0 | ASan quicknes exit 0
+ASan nestopia exit 1, stops at iter 1984, access-violation Nes::Core::Apu::MixLevel NstApu.cpp:3092
+Release nestopia: segmentation fault, stops at iter 1984
+
+## 4. Procedure 06 part A as written, from a clean checkout
+build_android.sh arm64-v8a, nothing else            exit 1: build/engine_eval/ does not exist
+same + mkdir, without fetch_cores.sh                exit 1: no libretro_*.so
+fetch_cores.sh + mkdir + build_android.sh arm64-v8a exit 0, 6 binaries align=0x4000
+run_eval.py run --adb <absent serial>               exit 1, all tests "FAIL" with exit -998 (means NOT RUN)
+compare <fceumm-only result> <P00 windows>          exit 0, IDENTICAL
+compare <P00 windows> <fceumm-only result>          exit 1, "quicknes: missing D1 data" (argument order matters)
+compare with D1 and X1 verdicts forced to FAIL      exit 0, IDENTICAL (compare ignores verdicts)
+
+## 5. Candidate game ROMs in headless_fceumm (official downloads, not stored in the repository)
+20000 frames, two runs + one run with an inverted input at frame 10000 + replay from frame 5000
+file                        sha256 (start)     mapper  load  two runs   replay        inverted input detected
+thwaite.nes                 a2df24d9c9f72e56   0       ok    identical  PASS 250/250  yes
+rhde.nes                    b2c4748a5b3651e3   0       ok    identical  PASS 250/250  NO (test not conclusive)
+croom.nes                   2ce17df1ad66a8a0   0       ok    identical  PASS 250/250  NO (test not conclusive)
+stb_itch_E.nes (PAL)        847155bb712e474f   2.1     ok    identical  PASS 250/250  yes
+super_tilt_bro_(E).nes      d07f2d1937a0edd6   682     FAIL exit 3: "iNES mapper #682 is not supported at all"
+This shows loading and repeatability only. No game was played, and no two-player mode was exercised.

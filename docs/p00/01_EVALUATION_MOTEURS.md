@@ -7,7 +7,7 @@ Preuves brutes : `docs/reports/evidence/P00/`. Outils : `tools/engine_eval/`, `t
 
 | Candidat | Dépôt évalué | Commit (date) | Licence constatée dans le dépôt | Statut P00 |
 |---|---|---|---|---|
-| FCEUmm | github.com/libretro/libretro-fceumm | `fb919fb6fa88` (2026-11-22) | `Copying` = GPL-2.0 ; en-têtes « version 2 … or (at your option) any later version » → **GPL-2.0-or-later**. LGPL-2.1 seulement pour `src/ntsc/` (non compilé). libretro-common : MIT. | Compilé, testé |
+| FCEUmm | github.com/libretro/libretro-fceumm | `fb919fb6fa88` (2026-11-22) | `Copying` = GPL-2.0 ; en-têtes « version 2 … or (at your option) any later version » → **GPL-2.0-or-later** pour 481 des 506 fichiers `.c` compilés. libretro-common : MIT (13). Autres : 1 BSD-3-Clause, 1 « GPL » sans version, 1 avec auteur sans licence, 9 sans mention (détail : `08_DOSSIER_JURISTE.md` §3.1). LGPL-2.1 pour `src/ntsc/`, non compilé ici mais activé par défaut dans l'`Android.mk` d'origine. | Compilé, testé |
 | Nestopia UE (port libretro) | github.com/libretro/nestopia | `d071ee07c39b` (2026-12-13) | `COPYING` = GPL-2.0 ; en-têtes « any later version » → **GPL-2.0-or-later**. `nes_ntsc` LGPL. | Compilé, testé |
 | QuickNES | github.com/libretro/QuickNES_Core | `26bb785c9ded` (2026-07-06) | `LICENSE` = **GPL-2.0** ; 25 fichiers `Nes_Emu` LGPL-2.1+, 35 fichiers de mappers + tous les en-têtes + `libretro.cpp` sans mention → couverts par le GPL-2.0 du dépôt ; emu2413 permissif. **Pas de voie LGPL propre.** | Compilé, testé |
 | agnes | github.com/kgabis/agnes | `0e4220b084c4` (2025-12-25) | **MIT** | Revue de code seulement |
@@ -58,7 +58,7 @@ Références : `fceumm/src/ines.c` (l.490–708), `nestopia-libretro/source/core
 | R1 double sérialisation / aller-retour octet à octet | identique | identique | identique |
 | R2 contrôle négatif (perturbation frame 12 500) | détecté (1re divergence 12 560) | détecté (12 560) | détecté (12 560) |
 | X1 export état processus A → import processus B | PASS | PASS | PASS |
-| **Inter-compilateurs** MSVC x64 vs Clang Android x86_64 | **identique** (état, WRAM, image, audio) | **identique** | WRAM/image/audio identiques, état différent |
+| **Inter-compilateurs** MSVC x64 vs Clang Android x86_64 | **identique** (état, WRAM, audio, dernière image) | **identique** | WRAM/image/audio identiques, état différent |
 
 Inter-cœurs : après 100 000 frames, Nestopia et QuickNES produisent la **même WRAM** (`60c5b3be4388c214`). FCEUmm diffère : au contrôle à 600 frames, son compteur de frames en RAM a une unité de moins. C'est cohérent avec un découpage de frame décalé d'une unité par rapport aux autres cœurs. Ce n'est pas un défaut, mais il interdit tout mélange de cœurs entre deux pairs (déjà exigé par F06).
 
@@ -66,6 +66,7 @@ Inter-cœurs : après 100 000 frames, Nestopia et QuickNES produisent la **même
 
 1. **QuickNES : 3 octets de mémoire non initialisée dans chaque état sérialisé.**
    - Cause : `nes_emu/nes_data.h`, `ppu_state_t::unused2[3]` n'est jamais initialisé (`Nes_Ppu_Impl.cpp:35` ne met à zéro que `unused`), et la structure est écrite telle quelle dans le bloc `PPUR` (offsets 0x61–0x63).
+   - Le test D1 ne le détecte pas toujours : FAIL dans la matrice P00, PASS au rejeu de l'audit. Une seule paire d'exécutions ne suffit pas.
    - Preuve : sur 6 exécutions identiques, 2 contiennent `49 4f 4e` (« ION », reste du tas) au lieu de `00 00 00` (`evidence/P00/quicknes_state_padding.txt`).
    - Impact : le hash brut de l'état est non déterministe, et 3 octets du tas fuient vers le pair à chaque resync. La correction amont tient en une ligne.
 2. **Nestopia : lecture hors limites après chargement d'un état corrompu.**
@@ -78,6 +79,8 @@ Inter-cœurs : après 100 000 frames, Nestopia et QuickNES produisent la **même
    | Bits inversés | 523/606 | 571/583 |
    | Surtaille | 575/575 | 612/612 |
    | Troncature, préfixe, aléatoire | 0 | 0 |
+
+   Chiffres Windows. Sur Android, FCEUmm accepte 534 états aux bits inversés sur 606 : les mutations générées diffèrent probablement selon le compilateur (ordre d'évaluation en C).
 
    FCEUmm et QuickNES : aucune erreur ASan en 3 000 mutations. C'est un échantillon, pas une preuve d'absence de défaut. **Conséquence d'architecture : un état venant d'un pair ou du disque ne doit jamais être passé à `retro_unserialize` sans enveloppe RetroDuo** (version, build du cœur, taille, hash vérifié contre le checkpoint confirmé, canal authentifié).
 

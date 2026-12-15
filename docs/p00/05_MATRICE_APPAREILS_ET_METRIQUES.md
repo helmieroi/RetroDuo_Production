@@ -21,7 +21,7 @@ Paires prioritaires P04/P06 : (D3, D4), (D1, D5), (D2, D6), puis au moins 10 pai
 
 | Domaine | Critère | Seuil proposé | Méthode, n minimal | Origine |
 |---|---|---|---|---|
-| Émulation | Fréquence | 60,0988 Hz NTSC (valeur annoncée par FCEUmm) | Frame pacing p95, frames manquées / 10 min | doc 04 + P00 |
+| Émulation | Fréquence | 60,0998 Hz NTSC (valeur annoncée par FCEUmm) | Frame pacing p95, frames manquées / 10 min | doc 04 + P00 |
 | Émulation | Coût CPU d'une frame d'émulation | p95 ≤ 4 ms sur D3 | Harnais `bench` sur appareil, 20 000 frames | **nouveau P00** (marge pour rendu et réseau dans 16,64 ms) |
 | Déterminisme | 100 000 frames, entrées identiques | Hashes identiques pour toutes les paires d'ABI et de builds supportées, 0 divergence | `run_eval.py` D1/X1 + `compare`, par ROM du catalogue | doc 04 T04 |
 | Rollback (si ADR-006) | Restauration + 8 frames | p95 ≤ 8 ms sur D3 | Harnais `bench` | **nouveau P00** |

@@ -10,8 +10,8 @@ Détail et preuves : `docs/p00/01_EVALUATION_MOTEURS.md`.
 
 | Option | Licence | Points forts | Points bloquants / risques |
 |---|---|---|---|
-| **A. FCEUmm `fb919fb`** | GPL-2.0-or-later | Couverture mappers la plus large (28/30/111/218). Bit-identique entre MSVC x64 et Clang Android x86_64 sur 100 000 frames. Sérialisation 2 à 11 µs. Pas de crash sous ASan sur 3 000 états mutés. Maintenu (nov. 2026). Déjà utilisé comme cœur NES par Lemuroid. | Distribution GPL. Accepte silencieusement des états corrompus (enveloppe obligatoire). Rollback 8 frames = 2,25 ms sur desktop, à mesurer sur ARM. |
-| B. Nestopia (libretro) `d071ee0` | GPL-2.0-or-later | Bit-identique entre compilateurs. Réputation de précision (non mesurée en P00). | **Lecture hors limites confirmée par ASan** après un état corrompu (`NstApu.cpp:3092`). 3 à 4 fois plus lent que FCEUmm, rollback peu réaliste. Pas de mappers 111/218. |
+| **A. FCEUmm `fb919fb`** | GPL-2.0-or-later pour l'essentiel ; 12 fichiers compilés ont une autre mention ou aucune (`docs/p00/08_DOSSIER_JURISTE.md` §3.1) | Couverture mappers la plus large (28/30/111/218). Bit-identique entre MSVC x64 et Clang Android x86_64 sur 100 000 frames. Sérialisation 2 à 11 µs. Pas de crash sous ASan sur 3 000 états mutés. Maintenu (nov. 2026). Déjà utilisé comme cœur NES par Lemuroid. | Distribution GPL. Accepte silencieusement des états corrompus (enveloppe obligatoire). Rollback 8 frames = 2,25 ms sur desktop, à mesurer sur ARM. |
+| B. Nestopia (libretro) `d071ee0` | GPL-2.0-or-later | Bit-identique entre compilateurs. Réputation de précision (non mesurée en P00). | **Lecture hors limites confirmée par ASan** après un état corrompu (`NstApu.cpp:3092`). Environ 3 fois plus lent que FCEUmm sous Windows, 2,5 fois sur émulateur (frame médiane) ; rollback peu réaliste. Pas de mappers 111/218. |
 | C. QuickNES `26bb785` | GPL-2.0 (le LGPL ne couvre qu'une partie) | Le plus rapide (rollback 0,74 ms sur desktop). | **3 octets non initialisés dans chaque état** (hash brut non déterministe, fuite mémoire vers le pair). Pas de mappers 28/111/218. Pas de voie LGPL propre. |
 | D. agnes `0e4220b` | MIT | Seule licence permissive. | Mappers 0/1/2/4 seulement, pas de libretro, maintenance minimale. **Catalogue homebrew moderne impossible.** |
 | E. MesenCE `7756516` | GPL-3.0 | Précision et couverture maximales. | Base multi-système lourde, non compilée en P00, GPL-3.0. |
@@ -29,7 +29,7 @@ Détail et preuves : `docs/p00/01_EVALUATION_MOTEURS.md`.
 1. **Moteur : FCEUmm, commit `fb919fb6fa881aaa6279b765d480220579e5c606`**, intégré par l'API libretro (C ABI stable, MIT pour `libretro.h`) derrière le port `EmulatorPort`. Nestopia est l'alternative documentée.
 2. **Licence de l'application : GPL compatible.** Proposition : le code RetroDuo sous **GPL-3.0-or-later**, avec le code source complet correspondant publié pour chaque version distribuée. Conséquences acceptées si l'ADR est approuvé :
    - n'importe qui peut forker l'application, y compris en retirant le Premium cosmétique ;
-   - la valeur protégée reste la **marque** (non couverte par la GPL), le **catalogue licencié** (œuvres séparées sous leurs propres licences), l'UX et la distribution Store ;
+   - la valeur protégée reste la **marque** (non couverte par la GPL), le **catalogue licencié** (sous ses propres licences ; statut d'œuvres séparées à confirmer par le juriste), l'UX et la distribution Store ;
    - le dépôt public ne doit contenir ni secret ni ROM non redistribuable.
 3. **Obligations techniques liées** :
    - enveloppe d'état RetroDuo signée/hachée avant tout `retro_unserialize` ;
@@ -40,11 +40,13 @@ Détail et preuves : `docs/p00/01_EVALUATION_MOTEURS.md`.
 ## Risque juridique bloquant à lever avant P01 : GPL et bibliothèques Google propriétaires
 L'architecture prévue embarque des bibliothèques Google non libres dans le même APK que le cœur GPL : `play-services-nearby` (ADR-003) et Play Billing (achat Premium, F12). La FSF indique qu'un programme GPL ne peut être lié à une bibliothèque non couverte par l'exception « bibliothèque système » qu'avec une permission des titulaires de droits ([FSF Licensing Lab FAQ](https://www.fsf.org/blogs/licensing/licensing-and-compliance-lab-the-most-frequently-asked-frequently-asked-questions), [GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html), à relire par le juriste). SwiftUp peut accorder cette permission pour son propre code, pas pour celui des nombreux contributeurs de FCEUmm.
 
-Options à soumettre au juriste :
+Faits, versions, textes applicables et questions : `docs/p00/08_DOSSIER_JURISTE.md`.
+
+Options à soumettre au juriste. **(a) seule laisse Billing dans l'APK, et (b) seule y laisse Nearby** : elles peuvent devoir être combinées.
 
 | Option | Effet |
 |---|---|
-| (a) Transport sans GMS, par API du framework Android (LocalOnlyHotspot + sockets, Wi-Fi Direct, Bluetooth RFCOMM) | Ces API relèvent du système. Bonus : appareils sans GMS (Huawei) couverts. |
+| (a) Transport sans GMS, par API du framework Android (LocalOnlyHotspot + sockets, Wi-Fi Direct, Bluetooth RFCOMM) | Pas de bibliothèque Nearby dans l'APK ; statut de ces API au regard de la GPL à confirmer par le juriste. Bonus : appareils sans GMS (Huawei) couverts. |
 | (b) Premium vendu comme application payante distincte (« clé ») | Pas de Billing Library dans l'APK GPL. |
 | (c) Avis juridique formel validant l'exception système pour ces bibliothèques | Le choix de Nearby et de la Billing Library devient possible. |
 | (d) Renoncer au Premium | Simplifie, mais change le modèle économique. |

@@ -34,6 +34,8 @@ Le `TransportPort` (doc 02) isole la technologie. Un repli (par exemple T2 si T1
 ## Preuves
 NOT RUN : aucun téléphone disponible en P00. **Le gate G00 reste BLOCKED sur la faisabilité transport.**
 
+Les mesures exigent une sonde, qui n'est pas écrite. Le propriétaire doit d'abord autoriser une sonde d'évaluation interne sur des transports nommés (RD-008). Cette autorisation ne vaut pas choix technologique.
+
 ## Approbation
-- [x] Propriétaire : promesse « sans Internet », pas de « Bluetooth seul » — GO du 2026-12-15 (conversation de lancement P00)
+- [x] Propriétaire : promesse « sans Internet », pas de « Bluetooth seul » — GO du 2026-12-15 (conversation de lancement P00, non archivée dans le dépôt ; à contresigner)
 - [ ] Choix technologique (T1 à T4) après mesures et revue GPL — date / signature :

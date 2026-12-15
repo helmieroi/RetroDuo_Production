@@ -2,6 +2,8 @@
 
 Date : 2026-12-15. **Partie pratique (installation → premier jeu, connexion à deux appareils, reconnexion, stabilité) : BLOCKED, aucun téléphone.** Les fiches Google Play n'ont pas pu être lues automatiquement : version, date, prix, installations et note ne sont **pas vérifiés**. Rien n'est complété de mémoire.
 
+**Écart avec P00 (trois concurrents exigés) :** seuls Lemuroid et RetroArch ont des données. Le troisième, Nostalgia.NES, n'en a aucune : le compléter ou le remplacer (RD-012).
+
 | Concurrent | Faits vérifiés (source) | Multijoueur deux appareils | Non vérifié |
 |---|---|---|---|
 | **Lemuroid** | Open source **GPL-3.0**, basé sur libretro, NES via **FCEUmm**, distribué sur F-Droid et Google Play. Fonctionnalité listée : « Local multiplayer » ([README GitHub](https://github.com/Swordfish90/Lemuroid)) | Le README ne mentionne ni netplay, ni Wi-Fi, ni jeu sur deux appareils ; « Local multiplayer » n'est pas détaillé | Version Play, date, note ; nature exacte du multijoueur local |
